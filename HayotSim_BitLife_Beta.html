@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HayotSim — O‘zbekcha BitLife Beta</title>
+<style>
+:root{
+  --bg:#0f131a;
+  --panel:#171d28;
+  --panel2:#1f2736;
+  --ink:#f1f5f9;
+  --muted:#94a3b8;
+  --line:#2c3648;
+  --accent:#22c55e;
+  --accent2:#3b82f6;
+  --warn:#eab308;
+  --danger:#ef4444;
+  --pink:#ec4899;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%;background:radial-gradient(circle at top,#1b2538 0%,#0d1117 70%);color:var(--ink);font-family:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif}
+body{display:flex;justify-content:center;padding:0.75rem}
+.app{width:100%;max-width:440px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,0.55);display:flex;flex-direction:column;min-height:94vh;max-height:94vh;overflow:hidden;position:relative}
+.top-hdr{display:flex;align-items:center;justify-content:space-between;padding:0.75rem 1rem;background:var(--panel2);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:1.05rem;letter-spacing:-0.01em;display:flex;align-items:center;gap:0.4rem}
+.beta-pill{background:rgba(34,197,94,0.16);color:#4ade80;border:1px solid rgba(34,197,94,0.35);font-size:0.68rem;font-weight:700;padding:0.12rem 0.45rem;border-radius:999px}
+.icon-btn{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0.35rem 0.6rem;font-size:0.8rem;font-weight:600;cursor:pointer}
+.icon-btn:hover{border-color:var(--accent2)}
+
+/* Profile & Stats */
+.char-card{padding:0.8rem 1rem;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(59,130,246,0.08),transparent)}
+.char-row{display:flex;align-items:center;gap:0.75rem}
+.avatar{width:54px;height:54px;border-radius:14px;background:var(--panel2);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:2rem;flex-shrink:0}
+.char-meta h2{margin:0;font-size:1.05rem;font-weight:700}
+.char-meta .sub{font-size:0.8rem;color:var(--muted);margin-top:0.15rem}
+.money-bar{margin-top:0.55rem;display:flex;justify-content:space-between;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:0.45rem 0.7rem;font-size:0.85rem}
+.money-val{font-weight:800;color:#4ade80}
+.job-val{color:#cbd5e1;font-size:0.78rem;max-width:55%;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.45rem 0.75rem;margin-top:0.65rem}
+.stat-item{font-size:0.78rem}
+.stat-top{display:flex;justify-content:space-between;margin-bottom:0.2rem;font-weight:600}
+.bar{height:7px;background:#0c1017;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,0.05)}
+.bar > i{display:block;height:100%;border-radius:999px;transition:width 0.25s ease}
+.b-happy{background:linear-gradient(90deg,#facc15,#eab308)}
+.b-health{background:linear-gradient(90deg,#f87171,#ef4444)}
+.b-smart{background:linear-gradient(90deg,#60a5fa,#3b82f6)}
+.b-looks{background:linear-gradient(90deg,#f472b6,#ec4899)}
+
+/* Tabs */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel2);border-bottom:1px solid var(--line)}
+.tab-btn{background:transparent;border:0;border-bottom:2.5px solid transparent;color:var(--muted);padding:0.62rem 0.25rem;font-size:0.78rem;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:0.15rem}
+.tab-btn.active{color:var(--ink);border-bottom-color:var(--accent);background:rgba(34,197,94,0.06)}
+
+/* Content Area */
+.view-scroll{flex:1;overflow-y:auto;padding:0.85rem 1rem}
+.year-block{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:0.7rem 0.8rem;margin-bottom:0.7rem}
+.year-hdr{font-size:0.76rem;font-weight:800;color:#60a5fa;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:0.35rem;display:flex;justify-content:space-between}
+.ev-line{font-size:0.88rem;line-height:1.45;margin:0.22rem 0;color:var(--ink)}
+.ev-good{color:#86efac}
+.ev-bad{color:#fca5a5}
+.ev-love{color:#f9a8d4}
+
+/* Action cards */
+.act-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.55rem;margin-bottom:0.85rem}
+.act-card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:0.7rem;text-align:left;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:0.25rem;transition:transform 0.1s ease,border-color 0.15s ease}
+.act-card:hover:not(:disabled){border-color:var(--accent2);transform:translateY(-1px)}
+.act-card:disabled{opacity:0.45;cursor:not-allowed}
+.act-ico{font-size:1.3rem}
+.act-title{font-weight:700;font-size:0.86rem}
+.act-sub{font-size:0.73rem;color:var(--muted);line-height:1.25}
+
+.sec-title{font-size:0.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;margin:0.75rem 0 0.45rem}
+.list-item{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:0.65rem 0.75rem;margin-bottom:0.5rem;display:flex;justify-content:space-between;align-items:center;gap:0.6rem}
+.li-main{flex:1;min-width:0}
+.li-title{font-weight:700;font-size:0.88rem}
+.li-sub{font-size:0.75rem;color:var(--muted);margin-top:0.15rem}
+.sm-btn{background:var(--accent2);color:#fff;border:0;border-radius:8px;padding:0.42rem 0.65rem;font-size:0.76rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.sm-btn.green{background:var(--accent);color:#07130b}
+.sm-btn.pink{background:var(--pink);color:#fff}
+.sm-btn.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.sm-btn:disabled{opacity:0.45;cursor:not-allowed}
+
+/* Bottom Age Bar */
+.age-bar{padding:0.7rem 1rem;background:var(--panel2);border-top:1px solid var(--line)}
+.age-btn{width:100%;background:linear-gradient(135deg,#22c55e,#16a34a);color:#06130a;border:0;border-radius:12px;padding:0.82rem 1rem;font-size:1rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:0.5rem;box-shadow:0 6px 20px rgba(34,197,94,0.28)}
+.age-btn:hover{filter:brightness(1.06)}
+.age-btn.dead{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;box-shadow:0 6px 20px rgba(59,130,246,0.28)}
+
+/* Modal / Event Popup */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.72);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:20}
+.modal-bg.hidden{display:none}
+.modal-box{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.1rem;box-shadow:0 20px 50px rgba(0,0,0,0.65);max-height:86vh;overflow-y:auto}
+.modal-ico{font-size:2.1rem;text-align:center;margin-bottom:0.35rem}
+.modal-title{margin:0 0 0.35rem;font-size:1.1rem;font-weight:800;text-align:center}
+.modal-text{font-size:0.9rem;line-height:1.48;color:#cbd5e1;margin:0 0 0.9rem;text-align:center}
+.choice-btn{width:100%;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0.65rem 0.8rem;font-size:0.86rem;font-weight:600;cursor:pointer;text-align:left;margin-bottom:0.45rem;transition:border-color 0.15s ease}
+.choice-btn:hover{border-color:var(--accent);background:rgba(34,197,94,0.08)}
+.choice-btn.primary{background:var(--accent);color:#06130a;border:0;font-weight:800;text-align:center}
+
+/* New Life Setup */
+.setup-box{padding:1.2rem;display:flex;flex-direction:column;gap:0.8rem;overflow-y:auto;flex:1}
+.setup-box h1{margin:0;font-size:1.5rem}
+.inp,.sel{width:100%;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0.65rem 0.75rem;font-size:0.92rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0.6rem}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <!-- START / NEW LIFE SETUP -->
+  <div class="setup-box" id="setupScreen">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="brand">🌱 HayotSim <span class="beta-pill">BETA</span></div>
+      <span style="font-size:0.78rem;color:var(--muted)">0 → 100+ yosh</span>
+    </div>
+    <p class="ev-line" style="color:var(--muted);margin:0">Yangi hayotingni boshla! Tug‘ilish joyi, isming va jinsingni tanla — har yili qaror qabul qil, o‘qi, ishla, sevgi top va o‘z tarixingni yarat.</p>
+    <div>
+      <label class="sec-title" style="display:block;margin-top:0">Ism</label>
+      <input class="inp" id="inFirst" type="text" maxlength="20" placeholder="Masalan: Jasur yoki Madina">
+    </div>
+    <div>
+      <label class="sec-title" style="display:block;margin-top:0">Familiya</label>
+      <input class="inp" id="inLast" type="text" maxlength="20" placeholder="Masalan: Karimov">
+    </div>
+    <div class="grid2">
+      <div>
+        <label class="sec-title" style="display:block;margin-top:0">Jins</label>
+        <select class="sel" id="inGender">
+          <option value="male">👦 Erkak</option>
+          <option value="female">👧 Ayol</option>
+        </select>
+      </div>
+      <div>
+        <label class="sec-title" style="display:block;margin-top:0">Davlat / Shahar</label>
+        <select class="sel" id="inCountry">
+          <option value="O‘zbekiston (Toshkent)">🇺🇿 Toshkent, O‘zbekiston</option>
+          <option value="AQSh (Nyu-York)">🇺🇸 Nyu-York, AQSh</option>
+          <option value="Italiya (Rim)">🇮🇹 Rim, Italiya</option>
+          <option value="Yaponiya (Tokio)">🇯🇵 Tokio, Yaponiya</option>
+          <option value="Birlashgan Qirollik (London)">🇬🇧 London, Buyuk Britaniya</option>
+          <option value="Braziliya (San-Paulu)">🇧🇷 San-Paulu, Braziliya</option>
+        </select>
+      </div>
+    </div>
+    <button class="age-btn" id="btnStartLife" type="button" style="margin-top:0.5rem">👶 Hayotni Boshlash (0 yosh)</button>
+  </div>
+
+  <!-- MAIN GAME SCREEN -->
+  <div id="gameScreen" class="hidden" style="display:flex;flex-direction:column;height:100%;overflow:hidden">
+    <div class="top-hdr">
+      <div class="brand">🌱 HayotSim <span class="beta-pill">BETA</span></div>
+      <div style="display:flex;gap:0.4rem">
+        <button class="icon-btn" id="btnNewLifeTop" type="button">🔄 Yangi hayot</button>
+      </div>
+    </div>
+
+    <div class="char-card">
+      <div class="char-row">
+        <div class="avatar" id="uiAvatar">👶</div>
+        <div class="char-meta">
+          <h2 id="uiName">Ism Familiya</h2>
+          <div class="sub" id="uiMeta">0 yosh • Toshkent • Bolakay</div>
+        </div>
+      </div>
+      <div class="money-bar">
+        <span>💰 Bank: <span class="money-val" id="uiMoney">$0</span></span>
+        <span class="job-val" id="uiJob">💼 Ishsiz / O‘quvchi</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-top"><span>😊 Baxt</span><span id="vHappy">50%</span></div>
+          <div class="bar"><i id="bHappy" class="b-happy" style="width:50%"></i></div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-top"><span>❤️ Sog‘liq</span><span id="vHealth">80%</span></div>
+          <div class="bar"><i id="bHealth" class="b-health" style="width:80%"></i></div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-top"><span>🧠 Aql</span><span id="vSmart">50%</span></div>
+          <div class="bar"><i id="bSmart" class="b-smart" style="width:50%"></i></div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-top"><span>✨ Ko‘rinish</span><span id="vLooks">50%</span></div>
+          <div class="bar"><i id="bLooks" class="b-looks" style="width:50%"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="life" type="button">📜<span>Hayot</span></button>
+      <button class="tab-btn" data-tab="act" type="button">⚡<span>Faoliyat</span></button>
+      <button class="tab-btn" data-tab="rel" type="button">💞<span>Munosabat</span></button>
+      <button class="tab-btn" data-tab="prop" type="button">🏠<span>Mulk</span></button>
+    </div>
+
+    <div class="view-scroll" id="viewLife"></div>
+    <div class="view-scroll hidden" id="viewAct"></div>
+    <div class="view-scroll hidden" id="viewRel"></div>
+    <div class="view-scroll hidden" id="viewProp"></div>
+
+    <div class="age-bar">
+      <button class="age-btn" id="btnAgeUp" type="button">➕ 1 Yosh (+1 yil)</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DIALOG -->
+<div class="modal-bg hidden" id="modalBg">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+const clamp=(n,lo=0,hi=100)=>Math.max(lo,Math.min(hi,Math.round(n)));
+const fmtMoney=n=>{
+  const sign=n<0?'-':'';
+  return sign+'$'+Math.abs(Math.round(n)).toLocaleString('en-US');
+};
+
+const MALE_FIRST=['Jasur','Azizbek','Temur','Sardor','Bekzod','Javohir','Doston','Shoxrux','Kamron','Sanjar'];
+const FEMALE_FIRST=['Madina','Malika','Sevara','Aziza','Sabina','Farangiz','Shahlo','Dilnoza','Kamola','Zarina'];
+const LAST_NAMES=['Karimov','Abdullayev','Rustamov','Toshmatov','Saidov','Nazarov','Alimov','Mirzayev','Xolmatov','Islomov'];
+const CELEBS=[
+  {name:'Ariana Grande',job:'🎤 Pop yulduzi',looks:94,wealth:'$240M'},
+  {name:'Elon Musk',job:'🚀 Kosmos va AI magnati',looks:65,wealth:'$250B'},
+  {name:'Margot Robbie',job:'🎬 Gollivud aktrisasi',looks:96,wealth:'$45M'},
+  {name:'Cristiano Ronaldo',job:'⚽ Futbol afsonasi',looks:92,wealth:'$600M'},
+  {name:'Timothée Chalamet',job:'🎭 Kino aktyori',looks:89,wealth:'$25M'},
+  {name:'Billie Eilish',job:'🎧 Qo‘shiqchi va bastakor',looks:86,wealth:'$50M'}
+];
+
+const JOBS=[
+  {title:'🍔 Fast-Food Kuryeri',minAge:16,minSmart:0,salary:18000,field:'oddiy'},
+  {title:'🛒 Do‘kon Sotuvchisi',minAge:16,minSmart:10,salary:24000,field:'oddiy'},
+  {title:'💻 Junior Dasturchi',minAge:18,minSmart:55,salary:68000,field:'muhandis'},
+  {title:'🛠️ Aerokosmik Muhandis',minAge:21,minSmart:75,salary:115000,field:'muhandis'},
+  {title:'✈️ Tijorat Uchuvchisi',minAge:21,minSmart:65,salary:130000,field:'uchuvchi'},
+  {title:'📈 Investitsiya Biznesmeni',minAge:22,minSmart:70,salary:165000,field:'biznes'},
+  {title:'🕶️ Ko‘cha Sindikati A’zosi',minAge:17,minSmart:20,salary:52000,field:'jinoyat'},
+  {title:'👑 Jinoyat Karteli Boshlig‘i',minAge:24,minSmart:55,salary:240000,field:'jinoyat'}
+];
+
+const HOUSES=[
+  {name:'🏠 Kichik Kvartira',price:45000,happy:+6},
+  {name:'🏡 Shinam Hovli Uy',price:140000,happy:+12},
+  {name:'🏙️ Pentxaus Kvartira',price:380000,happy:+18},
+  {name:'🏰 Hashamatli Villa',price:950000,happy:+28}
+];
+
+const CARS=[
+  {name:'🚗 Oddiy Sedan',price:15000,looks:+4,happy:+4},
+  {name:'🚙 Sport Krossover',price:42000,looks:+9,happy:+7},
+  {name:'🏎️ Superkar',price:185000,looks:+18,happy:+14}
+];
+
+const CHILD_EVENTS=[
+  {ico:'🧸',t:'Yangi o‘yinchoq',txt:'Ota-onang senga yangi o‘yinchoq sovg‘a qildi. Qanday munosabat bildirasan?',opts:[
+    {l:'😄 Quvonib o‘ynayman',h:+8,hp:+10},
+    {l:'😤 Boshqasini xohlayman',hp:-5,lk:-1}
+  ]},
+  {ico:'🎨',t:'Rasm chizish darsi',txt:'Bog‘chada rangli qalamlar bilan rasm chizish vaqti keldi.',opts:[
+    {l:'🧠 Chiroyli rasm chizaman',sm:+7,hp:+5},
+    {l:'😴 Uxlab qolaman',hp:+3,sm:-2}
+  ]},
+  {ico:'🍭',t:'Shirinlik vasvasasi',txt:'Stol ustida bir quti shirinlik turibdi.',opts:[
+    {l:'😋 Hammasini yeb qo‘yaman',hp:+7,hl:-3},
+    {l:'🤝 Do‘stlarim bilan bo‘lishaman',hp:+6,sm:+3}
+  ]}
+];
+
+const SCHOOL_EVENTS=[
+  {ico:'📚',t:'Kutilmagan nazorat ishi',txt:'O‘qituvchi bugun kutilmagan test oldi!',opts:[
+    {l:'✍️ Halol va puxta ishlayman',sm:+8,hp:-2},
+    {l:'👀 Shpargalkadan ko‘chiraman',sm:-2,hp:+4}
+  ]},
+  {ico:'⚽',t:'Maktab sport musobaqasi',txt:'Sinfdoshlaring futbol/voleybol o‘yiniga chaqirdi.',opts:[
+    {l:'🏃 Faol qatnashaman',hl:+7,hp:+7},
+    {l:'📱 Chetda telefon ko‘rib o‘tiraman',hp:-3,hl:-2}
+  ]},
+  {ico:'🎭',t:'Maktab kechasi',txt:'Sahnada chiqish qilish imkoniyati tug‘ildi.',opts:[
+    {l:'🌟 Sahna markaziga chiqaman',lk:+6,hp:+7},
+    {l:'🙈 Orqa qatorda o‘tiraman',hp:-2}
+  ]}
+];
+
+const ADULT_EVENTS=[
+  {ico:'💼',t:'Ishdagi kutilmagan topshiriq',txt:'Rahbar muhim loyihani senga topshirdi.',opts:[
+    {l:'💪 Zimmamga olib, zo‘r bajaraman',sm:+6,hp:+5,m:+6000},
+    {l:'😒 Ishni boshqaga yuklayman',hp:+2,m:-1000}
+  ]},
+  {ico:'🎲',t:'Omad sinovi',txt:'Ko‘chada kichik lotereya chiptasi sotilyapti.',opts:[
+    {l:'🎟️ Chipta olaman ($500)',m:-500,mRand:[-500,15000],hp:+4},
+    {l:'🚶 Pulni tejab qolaman',hp:+2}
+  ]},
+  {ico:'🌧️',t:'Kuchli jala va shamol',txt:'Yomg‘ir ostida uyga qaytishga to‘g‘ri keldi.',opts:[
+    {l:'☔ Soyabon ochib, tez yuraman',hl:+2},
+    {l:'🕺 Yomg‘irda raqsga tushib ketaman',hp:+10,hl:-5}
+  ]},
+  {ico:'💡',t:'Yangi g‘oya',txt:'Bosh bo‘sh paytda yangi biznes yoki loyiha fikri keldi.',opts:[
+    {l:'🚀 Yozib, reja tuzaman',sm:+7,hp:+5},
+    {l:'🛋️ Televizor ko‘rib yotaman',hp:+5,sm:-2}
+  ]}
+];
+
+let G={};
+let activeTab='life';
+
+function getAvatar(){
+  if(!G.alive)return '🪦';
+  const a=G.age, m=G.gender==='male';
+  if(a<3)return '👶';
+  if(a<13)return m?'👦':'👧';
+  if(a<20)return m?'🧑':'👩';
+  if(a<55)return m?'👨':'👩';
+  return m?'👴':'👵';
+}
+
+function getStageLabel(){
+  if(!G.alive)return 'Vafot etgan';
+  const a=G.age;
+  if(a<4)return 'Chaqaloq';
+  if(a<7)return 'Bog‘cha yoshi';
+  if(a<18)return G.gender==='male'?'Maktab o‘quvchisi (o‘g‘il bola)':'Maktab o‘quvchisi (qiz bola)';
+  if(a<22)return 'Talaba / Yosh mutaxassis';
+  if(a<60)return 'Katta yoshli';
+  return 'Nafaqadagi faxriy';
+}
+
+function newLife(first,last,gender,country){
+  G={
+    first:first||'Jasur',
+    last:last||'Karimov',
+    gender:gender||'male',
+    country:country||'O‘zbekiston (Toshkent)',
+    age:0,
+    alive:true,
+    money:0,
+    job:null,
+    salary:0,
+    school:'Hali bog‘chaga bormaydi',
+    happy:rnd(55,80),
+    health:rnd(75,95),
+    smart:rnd(35,65),
+    looks:rnd(40,80),
+    pregnantNextYear:false,
+    pendingChild:null,
+    relations:[
+      {id:'dad',name:pick(MALE_FIRST)+' '+last,role:'👨 Dada',age:rnd(26,42),rel:rnd(60,90),type:'family'},
+      {id:'mom',name:pick(FEMALE_FIRST)+' '+last,role:'👩 Ona',age:rnd(24,40),rel:rnd(65,95),type:'family'}
+    ],
+    props:[],
+    logs:[
+      {age:0,lines:[`🎉 ${first} ${last} ${country}da dunyoga keldi!`]}
+    ]
+  };
+  renderAll();
+}
+
+function addLog(age,text,cls=''){
+  let blk=G.logs.find(x=>x.age===age);
+  if(!blk){blk={age,lines:[]};G.logs.unshift(blk);}
+  blk.lines.push({text,cls});
+}
+
+function applyDelta(d){
+  if(!d)return;
+  if(d.hp)G.happy=clamp(G.happy+d.hp);
+  if(d.hl)G.health=clamp(G.health+d.hl);
+  if(d.sm)G.smart=clamp(G.smart+d.sm);
+  if(d.lk)G.looks=clamp(G.looks+d.lk);
+  if(d.m)G.money+=d.m;
+}
+
+function openModal(html){
+  $('modalBox').innerHTML=html;
+  $('modalBg').classList.remove('hidden');
+}
+function closeModal(){
+  $('modalBg').classList.add('hidden');
+}
+
+function showEventModal(ev,onDone){
+  const optsHtml=ev.opts.map((o,idx)=>`<button class="choice-btn" type="button" data-idx="${idx}">${o.l}</button>`).join('');
+  openModal(`
+    <div class="modal-ico">${ev.ico}</div>
+    <h3 class="modal-title">${ev.t}</h3>
+    <p class="modal-text">${ev.txt}</p>
+    <div id="evChoices">${optsHtml}</div>
+  `);
+  $('evChoices').querySelectorAll('.choice-btn').forEach(btn=>{
+    btn.onclick=()=>{
+      const o=ev.opts[+btn.dataset.idx];
+      applyDelta(o);
+      let gainedM=o.m||0;
+      if(o.mRand){
+        const r=rnd(o.mRand[0],o.mRand[1]);
+        G.money+=(r-(o.m||0));
+        gainedM=r;
+      }
+      const notes=[];
+      if(o.hp)notes.push(`😊 ${o.hp>0?'+':''}${o.hp}%`);
+      if(o.hl)notes.push(`❤️ ${o.hl>0?'+':''}${o.hl}%`);
+      if(o.sm)notes.push(`🧠 ${o.sm>0?'+':''}${o.sm}%`);
+      if(o.lk)notes.push(`✨ ${o.lk>0?'+':''}${o.lk}%`);
+      if(gainedM)notes.push(`💰 ${gainedM>0?'+':''}${fmtMoney(gainedM)}`);
+      const summary=`${ev.t}: ${o.l.replace(/^[^\s]+\s/,'')}${notes.length?' ('+notes.join(', ')+')':''}`;
+      addLog(G.age,summary,gainedM>0||(o.hp>0)?'ev-good':(gainedM<0||o.hl<0)?'ev-bad':'');
+      closeModal();
+      renderAll();
+      if(onDone)onDone();
+    };
+  });
+}
+
+function ageUp(){
+  if(!G.alive){
+    $('setupScreen').classList.remove('hidden');
+    $('gameScreen').classList.add('hidden');
+    return;
+  }
+  G.age++;
+  const yr=G.age;
+  addLog(yr,`🗓️ ${yr} yoshga to‘lding.`);
+
+  // Age family members
+  G.relations.forEach(r=>{r.age++;});
+
+  // Check pregnancy from previous year's Hook Up
+  if(G.pregnantNextYear){
+    G.pregnantNextYear=false;
+    const cGender=Math.random()<0.5?'male':'female';
+    const cName=pick(cGender==='male'?MALE_FIRST:FEMALE_FIRST)+' '+G.last;
+    const childObj={
+      id:'child_'+Date.now()+'_'+rnd(1,99),
+      name:cName,
+      role:cGender==='male'?'👶 O‘g‘il farzand':'👶 Qiz farzand',
+      age:0,
+      rel:85,
+      type:'child',
+      gender:cGender
+    };
+    G.relations.unshift(childObj);
+    G.happy=clamp(G.happy+14);
+    addLog(yr,`🍼 Tabriklaymiz! Farzandingiz ${cName} (${cGender==='male'?'o‘g‘il':'qiz'}) dunyoga keldi! (😊 +14%)`,'ev-good');
+  }
+
+  // Education milestones
+  if(yr===4)G.school='🧸 Bog‘cha';
+  else if(yr===7)G.school='🏫 Boshlang‘ich maktab';
+  else if(yr===11)G.school='🏫 O‘rta maktab';
+  else if(yr===15)G.school='🎓 Litsey / Kollej';
+  else if(yr===18&&!G.job)G.school='🏛️ Universitet / Mustaqil hayot';
+
+  if(yr>=7&&yr<=18){
+    G.smart=clamp(G.smart+rnd(1,4));
+  }
+
+  // Income / expenses
+  if(yr>=18&&G.job){
+    G.money+=G.salary;
+    addLog(yr,`💼 ${G.job} lavozimida ishlab +${fmtMoney(G.salary)} daromad olding.`,'ev-good');
+  }
+
+  // Property maintenance / passive happy
+  let propHappy=0;
+  G.props.forEach(p=>{if(p.happy)propHappy+=Math.round(p.happy*0.25);});
+  if(propHappy>0)G.happy=clamp(G.happy+propHappy);
+
+  // Random natural stat drift
+  G.health=clamp(G.health+rnd(-3,2)-(yr>65?rnd(1,4):0));
+  G.happy=clamp(G.happy+rnd(-3,3));
+
+  // Death check
+  const deathChance=(yr>82?(yr-78)*0.06:yr>65?(yr-62)*0.015:G.health<=8?0.55:0.003);
+  if(Math.random()<deathChance){
+    G.alive=false;
+    addLog(yr,`🪦 ${G.first} ${G.last} ${yr} yoshida olamdan o‘tdi.`,'ev-bad');
+    renderAll();
+    openModal(`
+      <div class="modal-ico">🪦</div>
+      <h3 class="modal-title">Hayot Yakunlandi</h3>
+      <p class="modal-text"><b>${G.first} ${G.last}</b> ${yr} yoshgacha yashadi.<br>Yakuniy boylik: <b>${fmtMoney(G.money)}</b> | Aql: <b>${G.smart}%</b></p>
+      <button class="choice-btn primary" type="button" id="mNewLife">🔄 Yangi Hayot Boshlash</button>
+    `);
+    $('mNewLife').onclick=()=>{closeModal();$('setupScreen').classList.remove('hidden');$('gameScreen').classList.add('hidden');};
+    return;
+  }
+
+  // Trigger 1 random life event
+  let pool=ADULT_EVENTS;
+  if(yr<7)pool=CHILD_EVENTS;
+  else if(yr<18)pool=SCHOOL_EVENTS;
+  const ev=pick(pool);
+  renderAll();
+  showEventModal(ev);
+}
+
+// ACTIVITIES TAB
+function renderAct(){
+  const box=$('viewAct');
+  box.innerHTML='';
+  if(!G.alive){box.innerHTML='<p class="ev-line">Qahramon vafot etgan. Yangi hayot boshlang.</p>';return;}
+
+  const sec1=document.createElement('div');
+  sec1.className='sec-title';
+  sec1.textContent='Asosiy Faoliyatlar';
+  box.appendChild(sec1);
+
+  const grid=document.createElement('div');
+  grid.className='act-grid';
+
+  const acts=[
+    {ico:'🎓',t:'Maktab / Universitet',s:G.school,fn:doSchool},
+    {ico:'💼',t:'Kasblar',s:G.job||'Ish qidirish',fn:doJobs},
+    {ico:'🏋️',t:'Sport zal',s:'Sog‘liq va kuch (+)',fn:()=>doQuickAct('🏋️ Sport zal','Sport zalda jismoniy mashq qilding.',{hl:+6,hp:+4,lk:+2,m:-120})},
+    {ico:'📚',t:'Kutubxona',s:'Aql va bilim (+)',fn:()=>doQuickAct('📚 Kutubxona','Kutubxonada kitob o‘qib, yangi bilim olding.',{sm:+7,hp:+2,m:-40})},
+    {ico:'🩺',t:'Shifokor',s:'Salomatlik tekshiruvi',fn:()=>doQuickAct('🩺 Shifokor','Shifokor ko‘rigidan o‘tib, sog‘lig‘ingni tiklading.',{hl:+16,hp:+2,m:-350})},
+    {ico:'💖',t:'Love (Sevgi)',s:'Hook Up, Find Love, Dating App...',fn:openLoveMenu}
+  ];
+
+  acts.forEach(a=>{
+    const b=document.createElement('button');
+    b.className='act-card';
+    b.type='button';
+    b.innerHTML=`<span class="act-ico">${a.ico}</span><span class="act-title">${a.t}</span><span class="act-sub">${a.s}</span>`;
+    b.onclick=a.fn;
+    grid.appendChild(b);
+  });
+  box.appendChild(grid);
+}
+
+function doQuickAct(title,msg,delta){
+  if(delta.m&&G.money+delta.m<0){
+    openModal(`<div class="modal-ico">💸</div><h3 class="modal-title">Mablag‘ yetarli emas</h3><p class="modal-text">Bu faoliyat uchun ${fmtMoney(Math.abs(delta.m))} kerak.</p><button class="choice-btn primary" type="button" onclick="closeModal()">Tushunarli</button>`);
+    return;
+  }
+  applyDelta(delta);
+  addLog(G.age,`${title}: ${msg}`,delta.m>0||delta.hl>0||delta.sm>0?'ev-good':'');
+  renderAll();
+  openModal(`<div class="modal-ico">${title.split(' ')[0]}</div><h3 class="modal-title">${title}</h3><p class="modal-text">${msg}</p><button class="choice-btn primary" type="button" onclick="closeModal()">Davom etish</button>`);
+}
+
+function doSchool(){
+  if(G.age<4){
+    openModal(`<div class="modal-ico">👶</div><h3 class="modal-title">Hali juda yoshsan</h3><p class="modal-text">Bog‘cha 4 yoshdan, maktab 7 yoshdan boshlanadi.</p><button class="choice-btn primary" type="button" onclick="closeModal()">OK</button>`);
+    return;
+  }
+  G.smart=clamp(G.smart+6);
+  G.happy=clamp(G.happy-2);
+  addLog(G.age,`🎓 ${G.school}: Darslarga astoydil tayyorlanding (🧠 +6%).`,'ev-good');
+  renderAll();
+  openModal(`<div class="modal-ico">🎓</div><h3 class="modal-title">${G.school}</h3><p class="modal-text">Darslarda faol qatnashding! Aql darajang <b>+6%</b> oshdi.</p><button class="choice-btn primary" type="button" onclick="closeModal()">Ajoyib</button>`);
+}
+
+function doJobs(){
+  if(G.age<16){
+    openModal(`<div class="modal-ico">🚫</div><h3 class="modal-title">Ish yoshiga yetmagansan</h3><p class="modal-text">Rasmiy ishlar 16 yoshdan ochiladi.</p><button class="choice-btn primary" type="button" onclick="closeModal()">Tushunarli</button>`);
+    return;
+  }
+  const rows=JOBS.map((j,i)=>{
+    const ok=G.age>=j.minAge&&G.smart>=j.minSmart;
+    return `<div class="list-item" style="background:var(--panel)">
+      <div class="li-main">
+        <div class="li-title">${j.title}</div>
+        <div class="li-sub">Maosh: ${fmtMoney(j.salary)}/yil • Min yosh: ${j.minAge} • Min Aql: ${j.minSmart}%</div>
+      </div>
+      <button class="sm-btn green" type="button" ${ok?'':'disabled'} data-ji="${i}">${ok?'Ishga kirish':'Talab yetmaydi'}</button>
+    </div>`;
+  }).join('');
+  openModal(`
+    <h3 class="modal-title">💼 Kasblar Ro‘yxati</h3>
+    <p class="modal-text">Oddiy ishdan tortib uchuvchi, muhandis, biznesmen yoki jinoyat olamigacha.</p>
+    ${rows}
+    <button class="choice-btn" type="button" onclick="closeModal()" style="margin-top:0.5rem;text-align:center">Yopish</button>
+  `);
+  $('modalBox').querySelectorAll('[data-ji]').forEach(btn=>{
+    btn.onclick=()=>{
+      const j=JOBS[+btn.dataset.ji];
+      G.job=j.title;
+      G.salary=j.salary;
+      addLog(G.age,`💼 Yangi kasb: ${j.title} (${fmtMoney(j.salary)}/yil)!`,'ev-good');
+      closeModal();
+      renderAll();
+    };
+  });
+}
+
+// LOVE MENU: Hook Up, Find Love, Dating App, Date with Celebrity
+function openLoveMenu(){
+  if(G.age<16){
+    openModal(`<div class="modal-ico">🐣</div><h3 class="modal-title">Hali juda yoshsan</h3><p class="modal-text">Love bo‘limi 16 yoshdan boshlab ochiladi.</p><button class="choice-btn primary" type="button" onclick="closeModal()">OK</button>`);
+    return;
+  }
+  openModal(`
+    <div class="modal-ico">💘</div>
+    <h3 class="modal-title">Love (Sevgi)</h3>
+    <p class="modal-text">Qaysi yo‘nalishni sinab ko‘rmoqchisan?</p>
+    <button class="choice-btn" type="button" id="lvHook">🔥 <b>Hook Up</b> — Tezkor uchrashuv (homiladorlik ehtimoli bor, keyingi yili bolali bo‘lasan!)</button>
+    <button class="choice-btn" type="button" id="lvFind">💞 <b>Find Love</b> — Tasodifiy yosh va jinsdagi inson bilan bog‘lanish va "Gaplashish"</button>
+    <button class="choice-btn" type="button" id="lvApp">📱 <b>Dating App</b> — Ilova orqali mos juftlik qidirish</button>
+    <button class="choice-btn" type="button" id="lvCeleb">🌟 <b>Date with Celebrity</b> — Mashhur yulduz bilan uchrashuv</button>
+    <button class="choice-btn" type="button" onclick="closeModal()" style="text-align:center;margin-top:0.3rem">Bekor qilish</button>
+  `);
+
+  $('lvHook').onclick=()=>{
+    const partnerGender=Math.random()<0.5?'male':'female';
+    const pName=(partnerGender==='male'?pick(MALE_FIRST):pick(FEMALE_FIRST))+' '+pick(LAST_NAMES);
+    G.happy=clamp(G.happy+9);
+    G.pregnantNextYear=true;
+    addLog(G.age,`🔥 Hook Up: ${pName} bilan uchrashding! Kutilmagan homiladorlik yuz berdi — keyingi yili bolali bo‘lasan! 🤰`,'ev-love');
+    renderAll();
+    openModal(`
+      <div class="modal-ico">🤰</div>
+      <h3 class="modal-title">Hook Up Natijasi!</h3>
+      <p class="modal-text"><b>${pName}</b> bilan uchrashuvdan so‘ng homiladorlik aniqlandi! Keyingi yili (<b>${G.age+1} yoshda</b>) farzanding dunyoga keladi.</p>
+      <button class="choice-btn primary" type="button" onclick="closeModal()">Davom etish</button>
+    `);
+  };
+
+  $('lvFind').onclick=()=>{
+    const rGender=Math.random()<0.5?'male':'female';
+    const rAge=rnd(17,Math.max(22,G.age+8));
+    const rName=(rGender==='male'?pick(MALE_FIRST):pick(FEMALE_FIRST))+' '+pick(LAST_NAMES);
+    const partner={
+      id:'love_'+Date.now()+'_'+rnd(1,99),
+      name:rName,
+      role:(rGender==='male'?'🧔 Sevgan inson (erkak)':'👩 Sevgan inson (ayol)'),
+      age:rAge,
+      rel:rnd(55,85),
+      type:'partner',
+      gender:rGender
+    };
+    G.relations.unshift(partner);
+    G.happy=clamp(G.happy+7);
+    addLog(G.age,`💞 Find Love: ${rName} (${rAge} yosh, ${rGender==='male'?'erkak':'ayol'}) bilan tanishding!`,'ev-love');
+    renderAll();
+    openModal(`
+      <div class="modal-ico">💞</div>
+      <h3 class="modal-title">Yangi Tanishuv Topildi!</h3>
+      <p class="modal-text"><b>${rName}</b> (${rAge} yosh, ${rGender==='male'?'Erkak':'Ayol'}) bilan bog‘landing! Endi <b>Munosabat</b> bo‘limida u bilan <b>"Gaplashish"</b> mumkin.</p>
+      <button class="choice-btn primary" type="button" onclick="closeModal()">Ajoyib!</button>
+    `);
+  };
+
+  $('lvApp').onclick=()=>{
+    const rGender=Math.random()<0.5?'male':'female';
+    const rAge=rnd(18,Math.max(24,G.age+6));
+    const rName=(rGender==='male'?pick(MALE_FIRST):pick(FEMALE_FIRST))+' '+pick(LAST_NAMES);
+    const partner={
+      id:'app_'+Date.now()+'_'+rnd(1,99),
+      name:rName,
+      role:(rGender==='male'?'📱 Dating App jufti (erkak)':'📱 Dating App jufti (ayol)'),
+      age:rAge,
+      rel:rnd(50,80),
+      type:'partner',
+      gender:rGender
+    };
+    G.relations.unshift(partner);
+    G.happy=clamp(G.happy+6);
+    addLog(G.age,`📱 Dating App: ${rName} (${rAge} yosh) bilan match bo‘lding!`,'ev-love');
+    renderAll();
+    openModal(`
+      <div class="modal-ico">💘</div>
+      <h3 class="modal-title">It’s a Match!</h3>
+      <p class="modal-text">Dating ilovasida <b>${rName}</b> (${rAge} yosh) bilan mos tushding! Munosabatlar bo‘limida gaplashib ko‘r.</p>
+      <button class="choice-btn primary" type="button" onclick="closeModal()">Davom etish</button>
+    `);
+  };
+
+  $('lvCeleb').onclick=()=>{
+    const cel=pick(CELEBS);
+    G.happy=clamp(G.happy+12);
+    G.looks=clamp(G.looks+2);
+    addLog(G.age,`🌟 Date with Celebrity: Mashhur ${cel.name} (${cel.job}) bilan ajoyib uchrashuv o‘tkazding!`,'ev-love');
+    renderAll();
+    openModal(`
+      <div class="modal-ico">🌟</div>
+      <h3 class="modal-title">${cel.name} bilan Uchrashuv</h3>
+      <p class="modal-text">${cel.job} • Boylik: <b>${cel.wealth}</b><br>Unutilmas kecha o‘tdi! Baxt <b>+12%</b> oshdi.</p>
+      <button class="choice-btn primary" type="button" onclick="closeModal()">Zo‘r!</button>
+    `);
+  };
+}
+
+// RELATIONS TAB ("Gaplashish" button included)
+function renderRel(){
+  const box=$('viewRel');
+  box.innerHTML='';
+  const addBtn=document.createElement('button');
+  addBtn.className='sm-btn green';
+  addBtn.style.width='100%';
+  addBtn.style.padding='0.6rem';
+  addBtn.style.marginBottom='0.7rem';
+  addBtn.textContent='➕ Yangi Do‘st Topish';
+  addBtn.onclick=()=>{
+    const g=Math.random()<0.5?'male':'female';
+    const fn=(g==='male'?pick(MALE_FIRST):pick(FEMALE_FIRST))+' '+pick(LAST_NAMES);
+    const ag=Math.max(5,G.age+rnd(-3,3));
+    G.relations.push({id:'fr_'+Date.now(),name:fn,role:'🧑‍🤝‍🧑 Do‘st',age:ag,rel:rnd(60,85),type:'friend',gender:g});
+    addLog(G.age,`🧑‍🤝‍🧑 ${fn} (${ag} yosh) bilan do‘stlashding.`,'ev-good');
+    renderAll();
+  };
+  box.appendChild(addBtn);
+
+  G.relations.forEach(r=>{
+    const item=document.createElement('div');
+    item.className='list-item';
+    item.innerHTML=`
+      <div class="li-main">
+        <div class="li-title">${r.name} <span style="font-size:0.75rem;color:var(--muted)">(${r.age} yosh)</span></div>
+        <div class="li-sub">${r.role} • Munosabat: <b>${r.rel}%</b></div>
+      </div>
+      <button class="sm-btn pink" type="button">💬 Gaplashish</button>
+    `;
+    item.querySelector('button').onclick=()=>talkToPerson(r);
+    box.appendChild(item);
+  });
+}
+
+function talkToPerson(r){
+  const lines=[
+    `“Salom! Bugun kayfiyating qanday?” — ${r.name} samimiy kulib so‘radi.`,
+    `“Hayotdagi rejalaring haqida gaplashaylik!” — ${r.name} bilan maroqli suhbat qurding.`,
+    `“Sening maslahating menga doim foyda beradi.” — ${r.name} bilan yaqinlashding.`
+  ];
+  r.rel=clamp(r.rel+rnd(5,12));
+  G.happy=clamp(G.happy+4);
+  addLog(G.age,`💬 ${r.name} bilan gaplashding (Munosabat: ${r.rel}%).`,'ev-love');
+  renderAll();
+  openModal(`
+    <div class="modal-ico">💬</div>
+    <h3 class="modal-title">${r.name} bilan Gaplashish</h3>
+    <p class="modal-text">${pick(lines)}<br><br>Munosabat darajasi: <b>${r.rel}%</b> (😊 +4%)</p>
+    <button class="choice-btn primary" type="button" onclick="closeModal()">Yaxshi</button>
+  `);
+}
+
+// PROPERTIES TAB (Houses & Cars)
+function renderProp(){
+  const box=$('viewProp');
+  box.innerHTML='';
+
+  const sOwned=document.createElement('div');
+  sOwned.className='sec-title';
+  sOwned.textContent=`Mening Mulklarim (${G.props.length})`;
+  box.appendChild(sOwned);
+
+  if(!G.props.length){
+    box.innerHTML+='<p class="ev-line" style="color:var(--muted)">Hozircha uy yoki mashina yo‘q.</p>';
+  }else{
+    G.props.forEach(p=>{
+      box.innerHTML+=`<div class="list-item"><div class="li-main"><div class="li-title">${p.name}</div><div class="li-sub">Qiymati: ${fmtMoney(p.price)}</div></div></div>`;
+    });
+  }
+
+  const sH=document.createElement('div');
+  sH.className='sec-title';
+  sH.textContent='🏠 Uylar Sotib Olish';
+  box.appendChild(sH);
+
+  HOUSES.forEach(h=>{
+    const can=G.money>=h.price;
+    const d=document.createElement('div');
+    d.className='list-item';
+    d.innerHTML=`<div class="li-main"><div class="li-title">${h.name}</div><div class="li-sub">Narx: ${fmtMoney(h.price)} • Baxt +${h.happy}%</div></div><button class="sm-btn green" type="button" ${can?'':'disabled'}>Sotib olish</button>`;
+    d.querySelector('button').onclick=()=>{
+      G.money-=h.price;
+      G.happy=clamp(G.happy+h.happy);
+      G.props.push({...h});
+      addLog(G.age,`🏠 ${h.name} sotib olding (${fmtMoney(h.price)})!`,'ev-good');
+      renderAll();
+    };
+    box.appendChild(d);
+  });
+
+  const sC=document.createElement('div');
+  sC.className='sec-title';
+  sC.textContent='🚗 Mashinalar Sotib Olish';
+  box.appendChild(sC);
+
+  CARS.forEach(c=>{
+    const can=G.money>=c.price;
+    const d=document.createElement('div');
+    d.className='list-item';
+    d.innerHTML=`<div class="li-main"><div class="li-title">${c.name}</div><div class="li-sub">Narx: ${fmtMoney(c.price)} • Ko‘rinish +${c.looks}%, Baxt +${c.happy}%</div></div><button class="sm-btn green" type="button" ${can?'':'disabled'}>Sotib olish</button>`;
+    d.querySelector('button').onclick=()=>{
+      G.money-=c.price;
+      G.looks=clamp(G.looks+c.looks);
+      G.happy=clamp(G.happy+c.happy);
+      G.props.push({...c});
+      addLog(G.age,`🚗 ${c.name} sotib olding (${fmtMoney(c.price)})!`,'ev-good');
+      renderAll();
+    };
+    box.appendChild(d);
+  });
+}
+
+function renderLife(){
+  const box=$('viewLife');
+  box.innerHTML='';
+  G.logs.forEach(blk=>{
+    const div=document.createElement('div');
+    div.className='year-block';
+    const linesHtml=blk.lines.map(item=>{
+      if(typeof item==='string')return `<p class="ev-line">${item}</p>`;
+      return `<p class="ev-line ${item.cls||''}">${item.text}</p>`;
+    }).join('');
+    div.innerHTML=`<div class="year-hdr"><span>🎂 ${blk.age} yosh</span></div>${linesHtml}`;
+    box.appendChild(div);
+  });
+}
+
+function renderAll(){
+  $('uiAvatar').textContent=getAvatar();
+  $('uiName').textContent=`${G.first} ${G.last}`;
+  $('uiMeta').textContent=`${G.age} yosh • ${G.country} • ${getStageLabel()}`;
+  $('uiMoney').textContent=fmtMoney(G.money);
+  $('uiJob').textContent=G.job?`💼 ${G.job}`:`🎓 ${G.school}`;
+
+  const setStat=(idV,idB,val)=>{
+    $(idV).textContent=val+'%';
+    $(idB).style.width=val+'%';
+  };
+  setStat('vHappy','bHappy',G.happy);
+  setStat('vHealth','bHealth',G.health);
+  setStat('vSmart','bSmart',G.smart);
+  setStat('vLooks','bLooks',G.looks);
+
+  const ageBtn=$('btnAgeUp');
+  if(!G.alive){
+    ageBtn.textContent='🔄 Yangi Hayot Boshlash';
+    ageBtn.classList.add('dead');
+  }else{
+    ageBtn.textContent='➕ 1 Yosh (+1 yil)';
+    ageBtn.classList.remove('dead');
+  }
+
+  renderLife();
+  renderAct();
+  renderRel();
+  renderProp();
+}
+
+// TABS
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.onclick=()=>{
+    activeTab=btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b===btn));
+    $('viewLife').classList.toggle('hidden',activeTab!=='life');
+    $('viewAct').classList.toggle('hidden',activeTab!=='act');
+    $('viewRel').classList.toggle('hidden',activeTab!=='rel');
+    $('viewProp').classList.toggle('hidden',activeTab!=='prop');
+  };
+});
+
+$('btnStartLife').onclick=()=>{
+  const fn=$('inFirst').value.trim()||( $('inGender').value==='male'?pick(MALE_FIRST):pick(FEMALE_FIRST) );
+  const ln=$('inLast').value.trim()||pick(LAST_NAMES);
+  $('setupScreen').classList.add('hidden');
+  $('gameScreen').classList.remove('hidden');
+  newLife(fn,ln,$('inGender').value,$('inCountry').value);
+};
+
+$('btnNewLifeTop').onclick=()=>{
+  $('setupScreen').classList.remove('hidden');
+  $('gameScreen').classList.add('hidden');
+};
+
+$('btnAgeUp').onclick=ageUp;
+</script>
+</body>
+</html>
